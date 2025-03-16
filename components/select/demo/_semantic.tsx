@@ -33,6 +33,7 @@ const Block = (prop: any) => {
         {...prop}
         prefix="User"
         open
+        placement="bottomLeft"
         suffixIcon={<SmileOutlined />}
         defaultValue="thinkasany"
         style={{ width: 200 }}
