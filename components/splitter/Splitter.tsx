@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import ResizeObserver from '@rc-component/resize-observer';
 import useEvent from '@rc-component/util/lib/hooks/useEvent';
-import classNames from 'classnames';
+import cls from 'classnames';
 
 import type { GetProp } from '../_util/type';
 import { devUseWarning } from '../_util/warning';
@@ -21,7 +21,9 @@ const Splitter: React.FC<React.PropsWithChildren<SplitterProps>> = (props) => {
   const {
     prefixCls: customizePrefixCls,
     className,
+    classNames,
     style,
+    styles,
     layout = 'horizontal',
     children,
     draggerIcon,
@@ -38,6 +40,8 @@ const Splitter: React.FC<React.PropsWithChildren<SplitterProps>> = (props) => {
     direction,
     className: contextClassName,
     style: contextStyle,
+    classNames: contextClassNames,
+    styles: contextStyles,
   } = useComponentConfig('splitter');
   const prefixCls = getPrefixCls('splitter', customizePrefixCls);
   const rootCls = useCSSVarCls(prefixCls);
@@ -128,7 +132,7 @@ const Splitter: React.FC<React.PropsWithChildren<SplitterProps>> = (props) => {
   });
 
   // ======================== Styles ========================
-  const containerClassName = classNames(
+  const containerClassName = cls(
     prefixCls,
     className,
     `${prefixCls}-${layout}`,
@@ -136,7 +140,9 @@ const Splitter: React.FC<React.PropsWithChildren<SplitterProps>> = (props) => {
       [`${prefixCls}-rtl`]: isRTL,
     },
     rootClassName,
+    contextClassNames.root,
     contextClassName,
+    classNames?.root,
     cssVarCls,
     rootCls,
     hashId,
@@ -157,14 +163,27 @@ const Splitter: React.FC<React.PropsWithChildren<SplitterProps>> = (props) => {
     return mergedSizes;
   }, [itemPtgSizes]);
 
-  const mergedStyle: React.CSSProperties = { ...contextStyle, ...style };
+  const mergedStyle: React.CSSProperties = {
+    ...contextStyles.root,
+    ...styles?.root,
+    ...contextStyle,
+    ...style,
+  };
 
   return (
     <ResizeObserver onResize={onContainerResize}>
       <div style={mergedStyle} className={containerClassName}>
         {items.map((item, idx) => {
+          const pannelProps = {
+            ...item,
+            className: cls(contextClassNames.panel, classNames?.panel, item.className),
+            style: { ...contextStyles.panel, ...styles?.panel, ...item.style },
+          };
+
           // Panel
-          const panel = <InternalPanel {...item} prefixCls={prefixCls} size={panelSizes[idx]} />;
+          const panel = (
+            <InternalPanel {...pannelProps} prefixCls={prefixCls} size={panelSizes[idx]} />
+          );
 
           // Split Bar
           let splitBar: React.ReactElement | null = null;
@@ -177,6 +196,9 @@ const Splitter: React.FC<React.PropsWithChildren<SplitterProps>> = (props) => {
             const ariaMaxStart = (stackSizes[idx - 1] || 0) + itemPtgMaxSizes[idx];
             const ariaMaxEnd = (stackSizes[idx + 1] || 100) - itemPtgMinSizes[idx + 1];
 
+            const meargedStyles = { ...contextStyles.dragger, ...styles?.dragger };
+            const meargedClssNames = { ...contextClassNames?.dragger, ...classNames?.dragger };
+
             splitBar = (
               <SplitBar
                 lazy={lazy}
@@ -185,6 +207,8 @@ const Splitter: React.FC<React.PropsWithChildren<SplitterProps>> = (props) => {
                 prefixCls={prefixCls}
                 vertical={isVertical}
                 resizable={resizableInfo.resizable}
+                draggerStyle={meargedStyles}
+                draggerClassName={meargedClssNames}
                 draggerIcon={draggerIcon}
                 collapsibleIcon={collapsibleIcon}
                 ariaNow={stackSizes[idx] * 100}
@@ -214,9 +238,10 @@ const Splitter: React.FC<React.PropsWithChildren<SplitterProps>> = (props) => {
             </React.Fragment>
           );
         })}
+
         {/* Fake mask for cursor */}
         {typeof movingIndex === 'number' && (
-          <div aria-hidden className={classNames(maskCls, `${maskCls}-${layout}`)} />
+          <div aria-hidden className={cls(maskCls, `${maskCls}-${layout}`)} />
         )}
       </div>
     </ResizeObserver>

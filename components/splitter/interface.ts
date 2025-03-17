@@ -1,8 +1,22 @@
 // ================ outside ================
+export interface DraggerConf<T = string> {
+  default?: T;
+  active?: T;
+}
+interface SemanticType<T = string> {
+  root: T;
+  panel: T;
+  dragger: DraggerConf<T>;
+}
+
 export interface SplitterProps {
   prefixCls?: string;
   className?: string;
+  classNames?: Partial<SemanticType>;
   style?: React.CSSProperties;
+  styles?: Partial<
+    Omit<SemanticType<React.CSSProperties>, 'dragger'> & { dragger?: React.CSSProperties }
+  >;
   rootClassName?: string;
   layout?: 'horizontal' | 'vertical';
   draggerIcon?: React.ReactNode;

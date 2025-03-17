@@ -6,11 +6,13 @@ import UpOutlined from '@ant-design/icons/UpOutlined';
 import useEvent from '@rc-component/util/lib/hooks/useEvent';
 import classNames from 'classnames';
 
-import type { SplitterProps } from './interface';
+import type { DraggerConf, SplitterProps } from './interface';
 
 export interface SplitBarProps {
   index: number;
   active: boolean;
+  draggerStyle?: React.CSSProperties;
+  draggerClassName?: DraggerConf;
   prefixCls: string;
   resizable: boolean;
   startCollapsible: boolean;
@@ -44,6 +46,8 @@ const SplitBar: React.FC<SplitBarProps> = (props) => {
     ariaMax,
     resizable,
     draggerIcon,
+    draggerStyle,
+    draggerClassName,
     collapsibleIcon,
     startCollapsible,
     endCollapsible,
@@ -201,15 +205,20 @@ const SplitBar: React.FC<SplitBarProps> = (props) => {
       )}
 
       <div
-        className={classNames(`${splitBarPrefixCls}-dragger`, {
-          [`${splitBarPrefixCls}-dragger-disabled`]: !resizable,
-          [`${splitBarPrefixCls}-dragger-active`]: active,
-          [`${splitBarPrefixCls}-dragger-customize`]: !!draggerIcon,
-        })}
+        style={draggerStyle}
+        className={classNames(
+          `${splitBarPrefixCls}-dragger`,
+          active ? draggerClassName?.active : draggerClassName?.default,
+          {
+            [`${splitBarPrefixCls}-dragger-disabled`]: !resizable,
+            [`${splitBarPrefixCls}-dragger-active`]: active,
+            [`${splitBarPrefixCls}-dragger-customize`]: draggerIcon !== undefined,
+          },
+        )}
         onMouseDown={onMouseDown}
         onTouchStart={onTouchStart}
       >
-        {draggerIcon ? (
+        {draggerIcon !== undefined ? (
           <div className={classNames(`${splitBarPrefixCls}-dragger-icon`)}>{draggerIcon}</div>
         ) : null}
       </div>
